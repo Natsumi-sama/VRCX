@@ -14,4 +14,34 @@ const rpcWorlds = [
     'wrld_27c7e6b2-d938-447e-a270-3d1a873e2cf3'
 ];
 
-export { rpcWorlds };
+const worldSearchTagGroups = [
+    {
+        labelKey: 'view.search.world.system_tags',
+        tags: [
+            { value: 'system_labs', labelKey: 'view.search.world.community_labs' },
+            { value: 'system_monetized_world', labelKey: 'view.search.world.monetized' },
+            { value: 'system_updated_recently', labelKey: 'view.search.world.updated_recently' }
+        ]
+    },
+    {
+        labelKey: 'dialog.set_world_tags.content_tags',
+        tags: [
+            { value: 'content_horror', labelKey: 'dialog.world.tags.content_horror' },
+            { value: 'content_gore', labelKey: 'dialog.world.tags.content_gore' },
+            { value: 'content_violence', labelKey: 'dialog.world.tags.content_violence' },
+            { value: 'content_adult', labelKey: 'dialog.world.tags.content_adult' },
+            { value: 'content_sex', labelKey: 'dialog.world.tags.content_sex' }
+        ]
+    },
+    {
+        labelKey: 'dialog.set_world_tags.ai_tags',
+        tags: [
+            { value: 'ai_assets', labelKey: 'dialog.world.tags.ai_assets' },
+            { value: 'ai_code', labelKey: 'dialog.world.tags.ai_code' },
+            { value: 'ai_other', labelKey: 'dialog.world.tags.ai_other' },
+            { value: 'ai_none', labelKey: 'dialog.world.tags.ai_none' }
+        ]
+    }
+];
+
+export { rpcWorlds, worldSearchTagGroups };

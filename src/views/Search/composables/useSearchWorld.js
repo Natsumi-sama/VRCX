@@ -23,11 +23,28 @@ export function useSearchWorld() {
     const { cachedConfig } = storeToRefs(useAuthStore());
 
     const searchWorldOption = ref('');
-    const searchWorldLabs = ref(false);
+    const searchWorldIncludeTags = ref([]);
+    const searchWorldExcludeTags = ref(['system_labs']);
     const searchWorldParams = ref(createDefaultSearchWorldParams());
     const searchWorldCategoryIndex = ref(null);
     const searchWorldResults = ref([]);
     const isSearchWorldLoading = ref(false);
+
+    /**
+     * @param {string[]} tags
+     */
+    function setSearchWorldIncludeTags(tags) {
+        searchWorldIncludeTags.value = tags;
+        searchWorldExcludeTags.value = searchWorldExcludeTags.value.filter((tag) => !tags.includes(tag));
+    }
+
+    /**
+     * @param {string[]} tags
+     */
+    function setSearchWorldExcludeTags(tags) {
+        searchWorldExcludeTags.value = tags;
+        searchWorldIncludeTags.value = searchWorldIncludeTags.value.filter((tag) => !tags.includes(tag));
+    }
 
     /**
      * @param ref
@@ -83,15 +100,16 @@ export function useSearchWorld() {
             params.user = 'me';
             params.releaseStatus = 'all';
         }
-        if (ref.tag) {
-            params.tag = ref.tag;
+        const categoryTags = ref.tag ? ref.tag.split(',') : [];
+        const includeTags = new Set([...categoryTags, ...searchWorldIncludeTags.value]);
+        if (includeTags.size) {
+            params.tag = Array.from(includeTags).join(',');
         }
-        if (!searchWorldLabs.value) {
-            if (params.tag) {
-                params.tag += ',system_approved';
-            } else {
-                params.tag = 'system_approved';
-            }
+        // don't exclude tags the selected category depends on
+        const requiredTags = ref.sortHeading === 'labs' ? [...categoryTags, 'system_labs'] : categoryTags;
+        const excludeTags = searchWorldExcludeTags.value.filter((tag) => !requiredTags.includes(tag));
+        if (excludeTags.length) {
+            params.notag = excludeTags.join(',');
         }
         // TODO: option.platform
         searchWorldParams.value = params;
@@ -144,7 +162,10 @@ export function useSearchWorld() {
 
     return {
         searchWorldOption,
-        searchWorldLabs,
+        searchWorldIncludeTags,
+        searchWorldExcludeTags,
+        setSearchWorldIncludeTags,
+        setSearchWorldExcludeTags,
         searchWorldParams,
         searchWorldCategoryIndex,
         searchWorldResults,
